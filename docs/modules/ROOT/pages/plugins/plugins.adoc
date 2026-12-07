@@ -21,6 +21,7 @@ specific needs.
 :RFC3779:   {IETF}/rfc3779
 :RFC4034:   {IETF}/rfc4034
 :RFC7651:   {IETF}/rfc7651
+:RFC10073:  {IETF}/rfc10073
 
 :E: footnote:E[E = Enabled by default (plugins can be enabled/disabled using their respective xref:install/autoconf.adoc[./configure] options)]
 :E_ref: footnote:E[]
@@ -56,6 +57,9 @@ specific needs.
 
 |cmac                                     |x|s
 |CMAC cipher mode wrapper
+
+|compsigs                                 |x|s
+|Wrapper for {RFC10073}[RFC 10073] ML-DSA composite keys/signatures
 
 |xref:./constraints.adoc[constraints]     |x|s
 |X.509 certificate advanced constraint checking
@@ -430,7 +434,7 @@ WinHTTP based HTTP/HTTPS fetcher for Windows platform
 
 == Default Plugins
 
-The following 25 plugins are built and loaded by default:
+The following 26 plugins are built and loaded by default:
 
 [cols="5,1,1,20"]
 |===
@@ -438,6 +442,9 @@ The following 25 plugins are built and loaded by default:
 
 |cmac                                     |x|s
 |CMAC cipher mode wrapper
+
+|compsigs                                 |x|s
+|Wrapper for {RFC10073}[RFC 10073]-style ML-DSA composite keys/signatures
 
 |xref:./constraints.adoc[constraints]     |x|s
 |X.509 certificate advanced constraint checking
@@ -491,7 +498,7 @@ The following 25 plugins are built and loaded by default:
 |xcbc                                     |x|s
 |XCBC wrapper using various ciphers
 
-|*libstrongswan*                          |18|
+|*libstrongswan*                          |19|
 |
 
 |xref:./attr.adoc[attr]                   |x|s

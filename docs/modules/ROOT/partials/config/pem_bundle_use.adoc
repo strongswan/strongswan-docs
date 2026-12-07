@@ -1,0 +1,11 @@
+When the `*pem*` plugin is loaded, xref:features/networkManager.adoc[`*charon-nm*`],
+xref:swanctl/swanctl.adoc[`*swanctl*`] and the xref:plugins/vici.adoc[`*vici*`]
+plugin can load certificates from PEM-encoded certificate bundles. `*charon-nm*`
+loads the server certificate and all CA certificates from the file configured as
+server certificate. `*swanctl --load-creds*` loads all certificates from bundles
+found in the xref:swanctl/swanctlDir.adoc[`*x509ca*` and `*x509*` directories].
+`*vici*` extracts the first CA or end entity certificate from a bundle in
+the `*cacerts*` or `*certs*` settings, respectively (allowing to e.g. configure
+the same bundle from which intermediate CA certificates are loaded as end
+entity certificate). The xref:pki/pkiBundle.adoc[`*pki --bundle*`] command may
+be used to manipulate such files if necessary.

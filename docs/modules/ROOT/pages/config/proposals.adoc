@@ -746,6 +746,8 @@ sequence numbers).
 Signature algorithms *are not negotiated* with proposals. But some of them are
 implemented only by certain plugins.
 
+=== Traditional Signature Algorithms
+
 [cols="4,2,5,3,3"]
 |===
 |Algorithm |Hash |OID |xref:#ike-support[IKE] | Plugins
@@ -817,6 +819,99 @@ implemented only by certain plugins.
 |*Ed448*
 |
 |1.3.101.113|w o |
+
+|===
+
+=== Post-Quantum Signature Algorithms
+
+==== Module-Lattice-Based Digital Signature Algorithm (ML-DSA, FIPS 204)
+
+[cols="4,2,5,3,3"]
+|===
+|Algorithm |Hash |OID |xref:#ike-support[IKE] | Plugins
+
+|*ML-DSA-44*
+|
+|2.16.840.1.101.3.4.3.17|x b w o |ml
+
+|*ML-DSA-65*
+|
+|2.16.840.1.101.3.4.3.18|x b w o |ml
+
+|*ML-DSA-87*
+|
+|2.16.840.1.101.3.4.3.19|x b w o |ml
+
+|===
+
+==== Composite Signature Algorithms (RFC 10073)
+
+These algorithms combine ML-DSA with a traditional key/signature scheme.
+
+include::partial$config/botan_ml_dsa_warning.adoc[]
+
+[cols="8,4,2,4"]
+|===
+|Algorithm |OID |xref:#ike-support[IKE] | Plugins
+
+4+|All of these currently require the `*compsigs*` plugin to act as a wrapper
+and handle the encoding. Whether a particular scheme is supported depends on
+the availability of the underlying algorithms.
+
+|*MLDSA44-RSA2048-PSS-SHA256*
+|1.3.6.1.5.5.7.6.37|x w o |ml, gmp, mgf1, sha2
+
+|*MLDSA44-RSA2048-PKCS15-SHA256*
+|1.3.6.1.5.5.7.6.38|x w o |ml, gmp, sha2
+
+|*MLDSA44-Ed25519-SHA512*
+|1.3.6.1.5.5.7.6.39|x w o |ml, curve2559, sha2
+
+|*MLDSA44-ECDSA-P256-SHA256*
+|1.3.6.1.5.5.7.6.40|x w o |
+
+|*MLDSA65-RSA3072-PSS-SHA512*
+|1.3.6.1.5.5.7.6.41|x w o |ml, gmp, mgf1, sha2
+
+|*MLDSA65-RSA3072-PKCS15-SHA512*
+|1.3.6.1.5.5.7.6.42|x w o |ml, gmp, sha2
+
+|*MLDSA65-RSA4096-PSS-SHA512*
+|1.3.6.1.5.5.7.6.43|x w o |ml, gmp, mgf1, sha2
+
+|*MLDSA65-RSA4096-PKCS15-SHA512*
+|1.3.6.1.5.5.7.6.44|x w o |ml, gmp, sha2
+
+|*MLDSA65-ECDSA-P256-SHA512*
+|1.3.6.1.5.5.7.6.45|x w o |
+
+|*MLDSA65-ECDSA-P384-SHA512*
+|1.3.6.1.5.5.7.6.46|x w o |
+
+|*MLDSA65-ECDSA-brainpoolP256r1-SHA512*
+|1.3.6.1.5.5.7.6.47|x w o |
+
+|*MLDSA65-Ed25519-SHA512*
+|1.3.6.1.5.5.7.6.48|x w o |ml, curve25519, sha2
+
+|*MLDSA87-ECDSA-P384-SHA512*
+|1.3.6.1.5.5.7.6.49|x w o |
+
+|*MLDSA87-ECDSA-brainpoolP384r1-SHA512*
+|1.3.6.1.5.5.7.6.50|x w o |
+
+|*MLDSA87-Ed448-SHAKE256*
+|1.3.6.1.5.5.7.6.51|x w o |
+
+|*MLDSA87-RSA3072-PSS-SHA512*
+|1.3.6.1.5.5.7.6.52|x w o |ml, gmp, mgf1, sha2
+
+|*MLDSA87-RSA4096-PSS-SHA512*
+|1.3.6.1.5.5.7.6.53|x w o |ml, gmp, mgf1, sha2
+
+|*MLDSA87-ECDSA-P521-SHA512*
+|1.3.6.1.5.5.7.6.54|x w o |
+
 |===
 
 == Default Proposals
@@ -831,14 +926,12 @@ are used. These proposals can also be added after custom proposals via the
 
 For IKEv2, the default proposals, one with classic encryption and integrity
 algorithms, one with AEAD algorithms, include all algorithms supported by the
-loaded plugins that are not marked with `*s*` in the tables above. The exceptions
-are `*3des*`, `*sha1*` and `*prfsha1*`, which are included for interoperability
-with legacy systems.
+loaded plugins that are not marked with `*s*` in the tables above.
 
 For ESP, the default proposals are hard-coded as we can't query the Linux kernel
 for its supported algorithms. They are as follows:
 
-    aes128-aes192-aes256-sha256-sha284-sha512-sha1-aesxcbc-noesn
+    aes128-aes192-aes256-sha256-sha284-sha512-noesn
     aes128gcm16-aes192gcm16-aes256gcm16-noesn
 
 Since 6.0.2, all supported key exchange methods, the same that are proposed for
@@ -847,7 +940,7 @@ IKEv2, are included in the proposals, as well as `*none*` to make PFS optional.
 For AH, the same applies, but no AEAD proposal is currently sent. The default
 proposal is as follows:
 
-    aes256-sha256-sha284-sha512-sha1-aesxcbc-noesn
+    aes256-sha256-sha284-sha512-noesn
 
 == Commercial National Security Algorithm Suites
 

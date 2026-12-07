@@ -542,6 +542,9 @@ specific plugins.
 |--disable-cmac                                               |
 |disable CMAC crypto implementation plugin
 
+|--disable-compsigs                                           |6.2.0
+|disable ML-DSA composite key/signature decoding and wrapper plugin
+
 |xref:plugins/constraints.adoc[--disable-constraints]         |
 |disable advanced X.509 constraint checking plugin
 

@@ -136,6 +136,8 @@ NOTE: The hostname/IP of the VPN server as configured in the VPN profile has to
  ** RSA/ECDSA authentication with private key/certificate
  ** EAP-TLS with private key/certificate, see xref:#_1_4_5_2014_11_06[1.4.5]
     for limitations
+ ** The combination of certificate and EAP (username/password) authentication
+    using multiple authentication rounds ({RFC4739}[RFC 4739])
 
  * The server always has to be authenticated with RSA/ECDSA (even when using
    EAP-TLS, see xref:#_1_4_5_2014_11_06[1.4.5]

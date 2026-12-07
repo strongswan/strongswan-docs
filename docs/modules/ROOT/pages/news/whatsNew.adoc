@@ -1,96 +1,83 @@
-= What's New in strongSwan 6.1
+= What's New in strongSwan 6.2
 
 :RELEASES:  https://github.com/strongswan/strongswan/releases
+:IETF:      https://datatracker.ietf.org/doc/html
+:RFC10073:  {IETF}/rfc10073
 
 TIP: Please refer to the {RELEASES}[*full release notes*] for a complete list of
 changes.
 
-== IKEv1 Disabled by Default
+== Support for ML-DSA and Composite Signature Schemes
 
-The **IKEv1** protocol is **disabled by default**. Support for the protocol will
-be **removed completely** in a future release, likely within the next year (there
-is no definitive timeline yet).
+Support for ML-DSA (FIPS 204) has been added for X.509 certificates and IKEv2
+public key authentication via the `*botan*` (Botan 3.14.0+ for proper private
+key support), `*ml*`, `*openssl*` (OpenSSL 3.5+, AWS-LC 5.6.0+), `*pkcs11*`, and
+`*wolfssl*` (wolfSSL 5.8.4+) plugins.
 
-* When building, IKEv1 has to be enabled explicitly via `*--enable-ikev1*`.
-  A warning about its impending removal is logged.
-* In the configuration, `*version*` now defaults to `*2*`. If it is set to `*0*`
-  or `*1*`, a warning is logged when the configuration is loaded.
+Additionally, the new `*compsigs*` plugin (enabled by default) adds support for
+encoding/decoding {RFC10073}[RFC 10073]-style composite keys and signatures,
+where ML-DSA is combined with a traditional signature algorithm. The RFC defines
+18 combinations (see xref:config/proposals.adoc#_post_quantum_signature_algorithms[*proposals*]
+for details). Whether a particular of these schemes is supported depends on the
+loaded plugins and whether they implement the underlying algorithms.
 
-== Removed Plugins
+include::partial$config/botan_ml_dsa_warning.adoc[]
 
-The following plugins have been *removed*:
+=== New Plugin
 
 [cols="5,22"]
 |===
 |Plugin Name |Description
 
-|af-alg
-|AF_ALG crypto interface to Linux crypto API
+|compsigs
+|Wrapper for {RFC10073}[RFC 10073]-style ML-DSA composite keys/signatures
 
-|android-dns
-|Android-specific DNS handler
-
-|blowfish
-|Blowfish software implementation
-
-|duplicheck
-|Duplicate checking plugin using liveness checks
-
-|gcrypt
-|GNU libgcrypt crypto backend
-
-|keychain
-|macOS Keychain Services credential set
-
-|led
-|IKE activity to Linux LED subsystem interface
-
-|medcli
-|Mediation client configuration database
-
-|medsrv
-|Mediation server configuration database and daemon integration
-
-|padlock
-|VIA Padlock crypto backend
-
-|soup
-|libsoup-based HTTP fetcher
-
-|tnc-ifmap
-|TNC IF-MAP 2.0 client
-
-|tnccs-11
-|TNCCS 1.1 protocol implementation
-
-|tnccs-dynamic
-|Dynamic TNCCS protocol discovery
-
-|smp
-|XML-based configuration and control interface
 |===
 
-Note that `*medcli*` and `*medsrv*` were part of a Web-based PoC and their
-removal is unrelated to the basic IKEv2 mediation extension functionality that
-may be enabled via `*--enable-mediation*`.
+== PEM-encoded Certificate Bundles
 
-== Removed Components
+include::partial$config/pem_bundle_use.adoc[]
 
-The following components have been *removed*:
+== Fetch Restrictions
 
-[cols="5,22"]
-|===
-|Component Name |Description
+In order to accept certificates in hash-and-URL encoding with IKEv2, besides
+enabling the feature with `*charon.hash_and_url*`, it's now also required to
+configure at least one valid URL prefix in the new
+`*charon.hash_and_url.allowed_urls*` setting (comma-separated, each must end
+with a `/`, e.g. `https://pki.example.com/certs/`). Additional
+xref:config/strongswanConf.adoc#_charon_hash_and_url_max_size[new settings]
+make it possible to limit the maximum accepted size of a fetched certificate
+(defaults to 20 KiB), allow redirects (disabled by default) and adjust the
+timeout (defaults to 10s).
 
-|charon-xpc
-|macOS client application and helper daemon (PoC)
+The `*revocation*` plugin optionally supports restricting the allowed URLs for
+CRLs and OCSP responses as well (no restrictions by default). Other
+xref:config/strongswanConf.adoc#_charon_plugins_revocation[new settings] allow
+limiting the maximum size (unlimited by default), the maximum number of followed
+redirects (defaults to 5) and the timeout (defaults to 10s). The limits can be
+defined globally or separately for CRLs and OCSP responses.
 
-|libfast
-|Library to implement FastCGI-based application servers with templates
+== Default Authentication Method
 
-|manager
-|Web-based management interface (PoC)
+The documented default to `*pubkey*` is now actually applied for the
+xref:swanctl/swanctlConf.adoc#_connections_conn_remote_auth[`*auth*` setting]
+in swanctl.conf/VICI. It previously defaulted to the internal `*any*`
+authentication class, which matches any authentication method the peer uses as
+long as its credentials can be validated successfully.
 
-|medsrv
-|Mediation server web interface (PoC)
-|===
+CAUTION: It's recommended to always explicitly specify the authentication method
+of the remote peer in older versions.
+
+== Updated Default Proposals
+
+The 3DES and SHA-1 algorithms have been removed from the
+xref:config/proposals.adoc#_default_proposals[default IKE and ESP proposals].
+Also removed were the AEAD and traditional integrity algorithms with short
+ICVs (AES-GCM/CCM with 12 or 8 byte ICV, or AES-XCBC/CMAC with 12 byte ICV).
+They can still be used by explicitly configuring them in a proposal.
+
+== Reminder: IKEv1 is Disabled by Default
+
+Since version:6.1.0[], the **IKEv1** protocol is **disabled by default**.
+Support for the protocol will be **removed completely** in a future release,
+likely in the second half of 2027 (there is no definitive timeline yet).

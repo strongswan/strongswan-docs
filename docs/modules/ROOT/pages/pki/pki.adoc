@@ -18,6 +18,7 @@ commands:
     --signcrl (-c)  issue a CRL using a CA certificate and key
     --acert   (-z)  issue an attribute certificate
     --req     (-r)  create a PKCS#10 certificate request
+    --bundle  (-b)  PEM certificate bundle functions
     --pkcs7   (-7)  PKCS#7 wrap/unwrap functions
     --pkcs12  (-u)  PKCS#12 functions
     --keyid   (-k)  calculate key identifiers of a key/certificate
@@ -63,6 +64,9 @@ With version:6.0.5[], the short option for `*--verify*` was changed to `*-V*`
 to avoid a conflict with the short option for `*--debug*` (`*-v*`), which can be
 used globally since then.
 
+With version:6.2.0[], the `*--bundle*` command was added to manage PEM-encoded
+certificate bundles.
+
 == Commands
 
 [cols="1,1,1,1"]
@@ -70,26 +74,27 @@ used globally since then.
 |xref:./pkiGen.adoc[`pki --gen`]
 |xref:./pkiSelf.adoc[`pki --self`]
 |xref:./pkiPrint.adoc[`pki --print`]
-|xref:./pkiPkcs7.adoc[`pki --pkcs7`]
+|xref:./pkiBundle.adoc[`pki --bundle`]
 
 |xref:./pkiKeyid.adoc[`pki --keyid`]
 |xref:./pkiIssue.adoc[`pki --issue`]
 |xref:./pkiAcert.adoc[`pki --acert`]
-|xref:./pkiPkcs12.adoc[`pki --pkcs12`]
+|xref:./pkiPkcs7.adoc[`pki --pkcs7`]
 
 |xref:./pkiPub.adoc[`pki --pub`]
 |xref:./pkiSignCrl.adoc[`pki --signcrl`]
 |xref:./pkiVerify.adoc[`pki --verify`]
-|xref:./pkiDn.adoc[`pki --dn`]
+|xref:./pkiPkcs12.adoc[`pki --pkcs12`]
 
 |xref:./pkiReq.adoc[`pki --req`]
 |xref:./pkiScepCa.adoc[`pki --scepca`]
 |xref:./pkiScep.adoc[`pki --scep`]
-|xref:./pkiOcsp.adoc[`pki --ocsp`]
+|xref:./pkiDn.adoc[`pki --dn`]
 
 |
 |xref:./pkiEstCa.adoc[`pki --estca`]
 |xref:./pkiEst.adoc[`pki --est`]
+|xref:./pkiOcsp.adoc[`pki --ocsp`]
 |
 |===
 

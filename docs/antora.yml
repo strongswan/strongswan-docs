@@ -1,5 +1,5 @@
 name: docs
 title: strongSwan Docs
-version: '6.1'
+version: '6.2'
 nav:
         - modules/ROOT/nav.adoc

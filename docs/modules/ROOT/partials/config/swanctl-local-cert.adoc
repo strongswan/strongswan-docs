@@ -5,8 +5,9 @@
 
 |cert<suffix>.file         |
 |Absolute path to the certificate to load. Passed as-is to the daemon, so it must
- be readable by it. Configure either `*file*` or `*handle*` but not both in one
- section
+ be readable by it. Be aware that only the first end entity certificate (or
+ first certificate before version:6.2.0[]) is loaded from a PEM-encoded certificate
+ bundle. Configure either `*file*` or `*handle*` but not both in one section
 
 |cert<suffix>.handle       |
 |Hex-encoded `CKA_ID` or handle of the certificate on a token or

@@ -121,6 +121,7 @@
 *** xref:swanctl/swanctlVersion.adoc[]
 ** xref:pki/pki.adoc[]
 *** xref:pki/pkiAcert.adoc[]
+*** xref:pki/pkiBundle.adoc[]
 *** xref:pki/pkiDn.adoc[]
 *** xref:pki/pkiEst.adoc[]
 *** xref:pki/pkiEstCa.adoc[]

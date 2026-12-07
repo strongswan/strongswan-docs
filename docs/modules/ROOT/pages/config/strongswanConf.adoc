@@ -273,10 +273,19 @@ xref:features/networkManager.adoc[`*charon-nm*`] don't.
 |===
 |*Key*|*Default*|*Description [Default]*
 
+|accept_crls                                 |`no`
+|Whether to accept CRLs in CERT payloads sent by the peer. Be aware that
+ enabling this option suppresses CRL fetches if a valid CRL is received. If no
+ newer CRL is cached locally already, this can allow a peer to prolong its own
+ revocation by sending a CRL that's still valid but doesn't list its
+ certificate. Since strongSwan doesn't send CRLs in CERT payloads, this should
+ only be enabled if connecting to a peer that does and CRLs are strictly
+ required but no CRL distribution points are available/reachable
+
 |accept_private_algs                         |`no`
 |Deliberately violate the IKE standard's requirement and allow the use of private
-algorithm identifiers, even if the peer implementation is unknown (i.e. if the
-peer doesn't send a vendor ID via `*send_vendor_id*`)
+ algorithm identifiers, even if the peer implementation is unknown (i.e. if the
+ peer doesn't send a vendor ID via `*send_vendor_id*`)
 
 |block_threshold                             |`5`
 |Maximum number of half-open IKE_SAs (including unprocessed IKE_SA_INITs) for a
@@ -401,7 +410,26 @@ xref:config/logging.adoc[logger configuration]
  xref:config/jobPriority.adoc#_ike_sa_init_dropping[IKE_SA_INIT dropping]
 
 |hash_and_url                                |`no`
-|Enable hash and URL support
+|Enable hash and URL support. URLs are only accepted for fetching certificates
+ if `hash_and_url.allowed_urls` contains at least one valid prefix
+
+|hash_and_url.allowed_urls                   |
+|Comma-separated list of URL prefixes allowed for hash and URL (each must end
+ with a slash). No URLs are accepted unless this contains at least one valid
+ prefix
+
+|hash_and_url.max_size                       |`20480`
+|Maximum certificate size in bytes accepted for hash and URL (0 for no
+ limit)
+
+|hash_and_url.redir                          |`0`
+|Maximum number of HTTP redirects followed for hash and URL (target URIs are
+ not re-checked against allowed_urls, so only allow redirects if the allowed
+ prefixes are fully trusted)
+
+|hash_and_url.timeout                        |`10s`
+|Timeout enforced when fetching certificates via hash and URL (0 to wait
+ indefinitely)
 
 |host_resolver.max_threads                   |`3`
 |Maximum number of concurrent resolver threads (they are terminated if unused)
@@ -658,10 +686,10 @@ connection attempts are blocked
 |Whether to enable Signature Authentication as per {RFC7427}[RFC 7427]
 
 |signature_authentication_constraints        |`yes`
-|If enabled, signature schemes configured in `*remote.auth*`, in addition to
- getting used as constraints against signature schemes employed in the
+|If enabled, signature schemes configured in `*local/remote.auth*`, in addition
+ to getting used as constraints against signature schemes employed in the
  certificate chain, are also used as constraints against the signature scheme
- used by peers during IKEv2
+ used by peers during IKEv2. The same applies for ECDSA curve constraints
 
 |spi_label                                   |[->]
 |Value mixed into the local IKE SPIs after applying `*spi_mask*`.
@@ -732,6 +760,7 @@ include::partial$config/charon_danger.adoc[]
 [{COLS}]
 |===
 |*Key*|*Default*|*Description [Default]*
+
 |===
 
 ==== xref:plugins/addrblock.adoc[charon.plugins.addrblock]
@@ -1153,6 +1182,13 @@ include::partial$config/charon-nm.adoc[]
 |===
 
 include::partial$config/charon-systemd.adoc[]
+|===
+
+=== charon-tkm
+[{COLS}]
+|===
+
+include::partial$config/charon-tkm.adoc[]
 |===
 
 === imv_policy_manager

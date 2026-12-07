@@ -4,7 +4,7 @@
 == Synopsis
 
 ----
-pki --gen [--type rsa|ecdsa|ed25519|ed448] [--size bits] [--outform der|pem]
+pki --gen [--type <key type>] [--size bits] [--curve <name|oid>] [--outform der|pem]
           [--safe-primes] [--shares n] [--threshold l]
 
 pki --gen --help
@@ -12,24 +12,161 @@ pki --gen --help
 
 == Description
 
-This xref:./pki.adoc[`*pki*`] command generates a random RSA, ECDSA or EdDSA private key.
+This xref:./pki.adoc[`*pki*`] command generates a random private key.
+
+ML-DSA and composite key types, as well as the `*--curve*` option, are supported
+since version:6.2.0[].
 
 == Options
 
-----
---type        (-t)  type of key, default: rsa
---size        (-s)  keylength in bits, default: rsa 2048, ecdsa 384, ed25519 256, ed448 456
---safe-primes (-p)  generate rsa safe primes
---shares      (-n)  number of private rsa key shares
---threshold   (-l)  minimum number of participating rsa key shares
---outform     (-f)  encoding of generated private key, default: der
---debug       (-v)  set debug level, default: 1
---options     (-+)  read command line options from file----
---help        (-h)  show usage information
-----
+
+[cols="1,3,11"]
+|===
+
+|`-h`
+|`--help`
+|Prints usage information and a short summary of the available options
+
+|`-v`
+|`--debug`
+|Set debug level, default: `*1*`
+
+|`-+`
+|`--options`
+|Read command line options from file
+
+|`-t`
+|`--type`
+|Type of key to generate. Either `*rsa*`, `*ecdsa*`, `*ed25519*`, `*ed448*`,
+ `*mldsa44*`, `*mldsa65*`, `*mldsa87*` or one of the composite key types listed
+ below, defaults to `*rsa*`
+
+|`-s`
+|`--size`
+|Key length in bits. Defaults to 2048 for `*rsa*` and 384 for `*ecdsa*`.  For
+ `*ecdsa*`, only three values are supported: 256, 384 and 521, which correspond
+ to the three NIST curves of that size (ignored if `*--curve*` is used)
+
+|`-c`
+|`--curve`
+|Elliptic curve to use for `*ecdsa*`. See below for the list of known curves.
+ Other curves may be used via OID (e.g. `1.3.132.0.34` for NIST P-384) if
+ supported by the ECDSA implementation
+
+|`-f`
+|`--outform`
+|Encoding of the exported credential. Either `*der*` (ASN.1 DER) or
+ `*pem*` (Base64 PEM), defaults to `*der*`
+
+|`-p`
+|`--safe-primes`
+|Generate RSA safe primes
+
+|`-n`
+|`--shares`
+|Number of private RSA key shares
+
+|`-l`
+|`--threshold`
+|Minimum number of participating RSA key shares
+
+|===
 
 The `--safe-primes`, `--shares` and `--threshold` parameters are RSA key options
 used for threshold cryptography. They are implemented by the `*gmp*` plugin, only.
+
+=== Known Elliptic Curves
+
+[cols="6,11"]
+|===
+|Aliases|Description
+
+|p256, p-256, secp256r1, prime256v1
+|256-bit NIST curve P-256 (1.2.840.10045.3.1.7)
+
+|p384, p-384, secp384r1
+|384-bit NIST curve P-384 (1.3.132.0.34)
+
+|p521, p-521, secp521r1
+|521-bit NIST curve P-521 (1.3.132.0.35)
+
+|bp256, brainpoolP256r1
+|256-bit Brainpool curve (1.3.36.3.3.2.8.1.1.7)
+
+|bp384, brainpoolP384r1
+|384-bit Brainpool curve (1.3.36.3.3.2.8.1.1.11)
+
+|bp512, brainpoolP512r1
+|512-bit Brainpool curve (1.3.36.3.3.2.8.1.1.13)
+
+|===
+
+=== Composite Key Types
+
+The  following composite key types, which combine ML-DSA with a traditional
+algorithm, are supported given the required plugins are loaded.
+
+include::partial$config/botan_ml_dsa_warning.adoc[]
+
+[cols="6,11"]
+|===
+|Aliases|Description
+
+|mldsa44+rsa2048pss, MLDSA44_RSA2048_PSS
+|ML-DSA-44 with 2048-bit RSA using RSASSA-PSS
+
+|mldsa44+rsa2048pkcs15, MLDSA44_RSA2048_PKCS15
+|ML-DSA-44 with 2048-bit RSA using RSASSA-PKCS1-v1_5
+
+|mldsa44+ed25519, MLDSA44_ED25519
+|ML-DSA-44 with Ed25519
+
+|mldsa44+ecdsa256, MLDSA44_ECDSA_P256
+|ML-DSA-44 with 256-bit ECDSA using curve P-256/secp256r1
+
+|mldsa65+rsa3072pss, MLDSA65_RSA3072_PSS
+|ML-DSA-65 with 3072-bit RSA using RSASSA-PSS
+
+|mldsa65+rsa3072pkcs15, MLDSA65_RSA3072_PKCS15
+|ML-DSA-65 with 3072-bit RSA using RSASSA-PKCS1-v1_5
+
+|mldsa65+rsa4096pss, MLDSA65_RSA4096_PSS
+|ML-DSA-65 with 4096-bit RSA using RSASSA-PSS
+
+|mldsa65+rsa4096pkcs15, MLDSA65_RSA4096_PKCS15
+|ML-DSA-65 with 4096-bit RSA using RSASSA-PKCS1-v1_5
+
+|mldsa65+ecdsa256, MLDSA65_ECDSA_P256
+|ML-DSA-65 with 256-bit ECDSA using curve P-256/secp256r1
+
+|mldsa65+ecdsa384, MLDSA65_ECDSA_P384
+|ML-DSA-65 with 384-bit ECDSA using curve P-384/secp384r1
+
+|mldsa65+ecdsa256bp, MLDSA65_ECDSA_BPP256R1
+|ML-DSA-65 with 256-bit ECDSA using curve brainpoolP256r1
+
+|mldsa65+ed25519, MLDSA65_ED25519
+|ML-DSA-65 with Ed25519
+
+|mldsa87+ecdsa384, MLDSA87_ECDSA_P384
+|ML-DSA-87 with 384-bit ECDSA using curve P-384/secp384r1
+
+|mldsa87+ecdsa384bp, MLDSA87_ECDSA_BPP384R1
+|ML-DSA-87 with 384-bit ECDSA using curve brainpoolP384r1
+
+|mldsa87+ed448, MLDSA87_ED448
+|ML-DSA-87 with Ed448
+
+|mldsa87+rsa3072pss, MLDSA87_RSA3072_PSS
+|ML-DSA-87 with 3072-bit RSA using RSASSA-PSS
+
+|mldsa87+rsa4096pss, MLDSA87_RSA4096_PSS
+|ML-DSA-87 with 4096-bit RSA using RSASSA-PSS
+
+|mldsa87+ecdsa521, MLDSA87_ECDSA_P521
+|ML-DSA-87 with 521-bit ECDSA using curve P-521/secp521r1
+
+|===
 
 == Examples
 

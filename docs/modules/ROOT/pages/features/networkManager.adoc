@@ -1,7 +1,9 @@
 = NetworkManager
 :COLS: cols="3,1,9"
 
-:NM: https://wiki.gnome.org/Projects/NetworkManager
+:NM:        https://networkmanager.dev/
+:IETF:      https://datatracker.ietf.org/doc/html
+:RFC4739:   {IETF}/rfc4739
 
 {NM}[NetworkManager] allows configuration and control of VPN daemons through a
 plugin interface. We provide such a plugin for NetworkManager to configure
@@ -24,13 +26,20 @@ Private keys are either stored in a file or accessed through your ready-to-use
 `*ssh-agent*`. You'll need a certificate matching that key. Also, private keys
 and certificates on a smart card can be used (see below for details).
 
+Since version:6.2.0[] and version 1.7.0 of the plugin, the combination of public
+key and EAP (username/password) client authentication is supported using
+multiple authentication rounds ({RFC4739}[RFC 4739]).
+
 If you configure the server certificate directly on the clients, there are no
 certificate requirements. If you deploy CA certificates, the server
 certificate will need a `*subjectAltName*` matching the host name of the server
 (the same you enter in the client's configuration). Since version 5.8.3 /
 NetworkManager-strongswan 1.5.0 it's possible to configure the server identity
-explicitly. You can also use preinstalled root CA certificates of your distribution,
-using the `*--with-nm-ca-dir*`
+explicitly. Since version:6.2.0[], it's possible to configure PEM-encoded
+certificate bundles, allowing to e.g. load multiple CA certificates from one
+file. Only the first end entity certificate is loaded from such a bundle and
+used as server certificate. You can also use preinstalled root CA certificates
+of your distribution, using the `*--with-nm-ca-dir*`
 xref:install/autoconf.adoc#_with_options[`*./configure*`] option. Since version
 5.5.1, this can also be modified with the `*charon-nm.ca_dir*` setting in
 xref:config/strongswanConf.adoc#_charon_nm[`*strongswan.conf*`]. Just don't specify
@@ -137,14 +146,20 @@ down to the configured subnet(s). However, traffic selectors can optionally be
 configured since version:6.0.1[] and NetworkManager-strongswan 1.6.2 (the remote
 traffic selectors could be configured via `nmcli` since version:5.9.0[]).
 
-If you use public key-based authentication, please store your certificate and
-private key in separate files.
+If you use public key-based client authentication, please store your certificate
+and private key in separate files.
 
 To prevent NetworkManager from terminating the VPN connection when network
 connectivity changes or is interrupted/suspended, the following command may be
-used since version version:6.0.2[]:
+used since version:6.0.2[]:
 
     nmcli connection modify <connection name> vpn.persistent yes
+
+Since version:6.2.0[], sending active DPDs may be enabled with the experimental
+`dpd-delay` setting that takes a xref:config/strongswanConf.adoc#_time_formats[time interval]
+and is currently not configurable in the GUI:
+
+    nmcli connection modify <connection name> +vpn.data dpd-delay="60s"
 
 Many of the global xref:daemons/charon.adoc[`*charon*`]-specific configuration
 options in xref:config/strongswanConf.adoc[`*strongswan.conf*`] also apply to

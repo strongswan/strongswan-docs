@@ -396,15 +396,20 @@ a single authentication round, only, the`<suffix>` may be omitted.
  For example with `*ike:pubkey-sha384-sha256*`, a public key signature scheme
  with either SHA-384 or SHA-256 would get used for authentication, in that order
  and depending on the hash algorithms supported by the peer. If no specific hash
- algorithms are configured, the default is to prefer an algorithm that matches or
- exceeds the strength of the signature key. If no constraints with `*ike:*` prefix
- are configured, any signature scheme constraint (without `*ike:*` prefix) will
- also apply to IKEv2 authentication, unless this is disabled in
- xref:config/strongswanConf.adoc[`*strongswan.conf*`]. To use `RSASSA-PSS`
- signatures use `*rsa/pss*` instead of `*pubkey*` or `*rsa*` as e.g. in
- `*ike:rsa/pss-sha256*`. If `*pubkey*` or `*rsa*` constraints are configured,
- `RSASSA-PSS` signatures will only be used if enabled in
- xref:config/strongswanConf.adoc[`*strongswan.conf*`]. [`pubkey`]
+ algorithms are configured this way, the default is to prefer an algorithm that
+ matches or exceeds the strength of the signature key. If no signature constraints
+ with `*ike:*` prefix are configured, any signature scheme constraint (without
+ `*ike:*` prefix) will also apply to IKEv2 authentication, unless this is disabled
+ in xref:config/strongswanConf.adoc#_charon_signature_authentication_constraints[`*strongswan.conf*`].
+ +
+ This applies similarly to ECDSA curve constraints since version:6.2.0[]. If
+ IKE-specific curve constraints are found and no certificate is explicitly
+ configured, the curves will be used to select a suitable ECDSA private key.
+ +
+ To use `RSASSA-PSS` signatures, use `*rsa/pss*` instead of `*pubkey*` or `*rsa*`
+ as e.g. in `*ike:rsa/pss-sha256*`. If `*pubkey*` or `*rsa*` constraints are
+ configured, `RSASSA-PSS` signatures will only be used if enabled in
+ xref:config/strongswanConf.adoc#_charon_rsa_pss[`*strongswan.conf*`]. [`pubkey`]
 
 |id                        |
 |IKE identity to use for authentication round. When using certificate authentication.
@@ -431,6 +436,8 @@ a single authentication round, only, the`<suffix>` may be omitted.
 |Comma-separated list of certificate candidates to use for authentication. The
  certificates may use a relative path from the
  xref:swanctl/swanctlDir.adoc[`*swanctl/x509*`] directory or an absolute path.
+ Be aware that only the first end entity certificate (or first certificate
+ before version:6.2.0[]) is loaded from a PEM-encoded certificate bundle.
  The certificate used for authentication is selected based on the received
  certificate request payloads. If no appropriate CA can be located, the first
  certificate is used
@@ -468,23 +475,48 @@ To define a single authentication round, only, the `<suffix>` may be omitted.
  in the xref:#_connections_conn_local[`*local*`] section about the details of
  supported mechanisms.
  +
- Since version 5.4.0, to require a trust chain public key strength for the remote
- side, specify the key type followed by the minimum strength in bits (e.g.
- `*ecdsa-384*` or `*rsa-2048-ecdsa-256*`). To limit the acceptable set of hashing
- algorithms for trust chain validation, append hash algorithms to `*pubkey*` or a
- key strength definition (e.g. `*pubkey-sha256-sha512*`,
- `*rsa-2048-sha256-sha384-sha512*` or `*rsa-2048-sha256-ecdsa-256-sha256-sha384*`).
- Unless disabled in xref:config/strongswanConf.adoc[`*strongswan.conf*`] or if
- explicit IKEv2 signature constraints are configured, such key types and hash
- algorithms are also applied as constraints against IKEv2 signature authentication
- schemes used by the remote side.
+ Since version 5.4.0, to require specific signature schemes in the trust chain
+ for the remote side, specify the key type followed by one or more accepted hash
+ algorithms (e.g. `*pubkey-sha256-sha512*` or `*ecdsa-sha384*`). For EdDSA,
+ ML-DSA and composite keys, use `*identity*` as hash algorithm (e.g.
+ `*ed25519-identity*`, `*mldsa87-identity*`, `*mldsa65+ed25519-identity*` or
+ `*MLDSA87_ED448-identity*`). See xref:pki/pkiGen.adoc#_composite_key_types[`*pki --gen*`]
+ for a list of composite key types supported since version:6.2.0[].
  +
- To require `RSASSA-PSS` signatures use `*rsa/pss*` instead of `*pubkey*`
+ To require a specific public key strength for RSA or ECDSA, specify the key type
+ followed by the minimum strength in bits (e.g.`*ecdsa-384*` or `*rsa-2048-ecdsa-256*`).
+ Note that this does *not enforce* the key type/signature scheme if no hash algorithm
+ is specified after the strength.
+ +
+ Since version:6.2.0[], to restrict the elliptic curves accepted for ECDSA public
+ keys in the  trust chain,  append one or more curve names or OIDs to an `*ecdsa*`
+ key type (for example `*ecdsa-p256-sha256*`, `*ecdsa-1.3.36.3.3.2.8.1.1.11-sha384*`
+ or `*ecdsa-p384-brainpoolP384r1-sha384*`). Again, without hash algorithm, this
+ does not enforce the signature scheme (i.e. curves will only be enforced if
+ ECDSA was used in the trust chain).  Multiple curves  may be specified as
+ alternatives. Names are matched case-insensitive and support the aliases
+ documented for xref:pki/pkiGen.adoc#_known_elliptic_curves[`*pki --gen*`].
+ However, hyphenated aliases like `*p-256*` cannot be used here because dashes
+ separate constraints.
+ +
+ Unless disabled in xref:config/strongswanConf.adoc#_charon_signature_authentication_constraints[`*strongswan.conf*`]
+ or explicit IKEv2 signature constraints are configured (refer to the description
+ of the `*auth*` keyword in the xref:#_connections_conn_local[`*local*`] section),
+ such signature schemes are also applied as constraints against IKEv2 signature
+ authentication schemes used by the remote side. This similarly applies to ECDSA
+ curve constraints, which may be specified with the `*ike:*` prefix to restrict
+ curves allowed for IKEv2 ECDSA authentication. And as with signature schemes,
+ if no such IKE-specific curve constraints are configured and not disabled
+ globally, regular curve constraints are applied to the IKEv2 authentication as
+ well.
+ +
+ To require `RSASSA-PSS` signatures, use `*rsa/pss*` instead of `*pubkey*`
  or `*rsa*` as e.g. in `*rsa/pss-sha256*`. If `*pubkey*` or `*rsa*` constraints
  are configured `RSASSA-PSS*` signatures will only be accepted if enabled in
- xref:config/strongswanConf.adoc[`*strongswan.conf*`]. To specify trust chain
- constraints for EAP-(T)TLS, append a colon to the EAP method, followed by the
- key type/size and hash algorithm as discussed above (e.g.
+ xref:config/strongswanConf.adoc#_charon_rsa_pss[`*strongswan.conf*`].
+ +
+ To specify trust chain constraints for EAP-(T)TLS, append a colon to the EAP
+ method, followed by the key type/size and hash algorithm as discussed above (e.g.
  `*eap-tls:ecdsa-384-sha384*`). [`pubkey`]
 
 |id                        |`%any`
@@ -535,7 +567,9 @@ To define a single authentication round, only, the `<suffix>` may be omitted.
 |certs                     |
 |Comma separated list of certificates to accept for authentication. The certificates
  may use a relative path from the xref:swanctl/swanctlDir.adoc[`*swanctl/x509*`]
- directory or an absolute path
+ directory or an absolute path. Be aware that only the first end entity certificate
+ (or first certificate before version:6.2.0[]) is loaded from a PEM-encoded
+ certificate bundle
 
 |cert<suffix>              |
 |Since version 5.5.2. Subsection for a certificate candidate to use for
@@ -544,7 +578,9 @@ To define a single authentication round, only, the `<suffix>` may be omitted.
 
 |cert<suffix>.file         |
 |Absolute path to the certificate to load. Passed as-is to the daemon, so it must
- be readable by it. Configure either `*file*` or `*handle*` but not both in one
+ be readable by it. Be aware that only the first end entity certificate
+ (or first certificate before version:6.2.0[]) is loaded from a PEM-encoded
+ certificate bundle. Configure either `*file*` or `*handle*` but not both in one
  section
 
 |cert<suffix>.handle       |
@@ -561,7 +597,9 @@ To define a single authentication round, only, the `<suffix>` may be omitted.
 |cacerts                   |
 |Comma-separated list of CA certificates to accept for authentication. The
  certificates may use a relative path from the
- xref:swanctl/swanctlDir.adoc[`*swanctl/x509ca*`] directory or an absolute path
+ xref:swanctl/swanctlDir.adoc[`*swanctl/x509ca*`] directory or an absolute path.
+ Be aware that only the first CA certificate (or first certificate before
+ version:6.2.0[]) is loaded from a PEM-encoded certificate bundle
 
 |cacert<suffix>            |
 |Since version 5.5.2. Subsection for a CA certificate to accept for authentication.
@@ -570,8 +608,9 @@ To define a single authentication round, only, the `<suffix>` may be omitted.
 
 |cacert<suffix>.file       |
 |Absolute path to the certificate to load. Passed as-is to the daemon, so it must
- be readable by it. Configure either `*file*` or *handle* but not both in one
- section
+ be readable by it. Be aware that only the first CA certificate (or first
+ certificate before version:6.2.0[]) is loaded from a PEM-encoded certificate
+ bundle. Configure either `*file*` or *handle* but not both in one section
 
 |cacert<suffix>.handle     |
 |Hex-encoded `CKA_ID` or handle of the certificate on a token or

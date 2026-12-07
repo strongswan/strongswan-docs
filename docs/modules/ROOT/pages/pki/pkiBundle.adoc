@@ -1,0 +1,95 @@
+= pki --bundle
+:prewrap!:
+
+== Synopsis
+
+----
+pki --bundle --list [--in file] [--debug level]
+
+pki --bundle --export selector [--out file|template] [--reverse] [--force]
+            [--outform der|pem] [--debug level]
+
+pki --bundle --create [--cert -|file]+ [--debug level]
+
+pki --bundle --help
+----
+
+== Description
+
+This xref:./pki.adoc[`*pki*`] command handles PEM-encoded certificate bundles.
+
+Supported since version:6.2.0[].
+
+== Options
+
+[cols="1,3,11"]
+|===
+
+|`-h`
+|`--help`
+|Prints usage information and a short summary of the available options
+
+|`-v`
+|`--debug`
+|Set debug level, default: `*1*`
+
+|`-+`
+|`--options`
+|Read command line options from file
+
+|`-l`
+|`--list`
+|List certificates contained in a PEM-encoded certificate bundle
+
+|`-e`
+|`--export`
+|Export certificates that match the given `selector`.  This can either be a
+ numeric index (use `*--list*` to determine it for a  specific  certificate),
+ `*all*` to export all certificates, `*root*` to export only self-signed CA
+ certificates,  `*no-root*` to export all certificates except self-signed CA
+ certificates, `*im*` to export only intermediate CA certificates, `*ca*` to
+ export all CA certificates, or `*ee*` to export all end entity certificates.
+ Where certificates are stored is determined by `*--out*`
+
+|`-o`
+|`--out`
+|Where to store exported certificates.  For single certificates the passed file
+ name is used as is. If multiple certificates are exported, `template`
+ determines the path where a certificate file is stored to. A unique file name
+ is generated for each (`-1`, `-2`, etc.).  If a file suffix is missing, then
+ depending on the value of `*--outform*`, either `.der` (the default) or `.pem`
+ is automatically appended. If not given, certificates are written to
+ `*STDOUT*`, which forces `*--outform*` to `*pem*` if multiple certificates are
+ selected
+
+|`-r`
+|`--reverse`
+|When exporting more than one certificate, this reverses their order in the
+ output (if `*--out*` is given it changes the numbering)
+
+|`-F`
+|`--force`
+|Whether to force overwriting existing exported certificate files
+
+|`-f`
+|`--outform`
+|Encoding of the exported credential. Either `*der*` (ASN.1 DER) or
+ `*pem*` (Base64 PEM), defaults to `*der*`
+
+|`-i`
+|`--in`
+|PEM input file. If not given, the input is read from `*STDIN*`
+
+|`-C`
+|`--create`
+|Create a new PEM-encoded certificate bundle from  multiple  certificates passed
+ via `*--cert*`. They are added in the order they appear on the command line
+
+|`-c`
+|`--cert`
+|PEM- or DER-encoded certificate to add to a new bundle. If `*-*` is passed, the
+ input is read from `*STDIN*`. Input may be a PEM-encoded certificate bundle
+ itself, if so, all certificates are added to the new bundle in order.  Can be
+ used multiple times
+
+|===

@@ -1,0 +1,3 @@
+CAUTION: If ML-DSA is provided by the `*botan*` plugin, composite signatures
+currently can't be used because Botan's FFI does not support ML-DSA signatures
+with context strings.
