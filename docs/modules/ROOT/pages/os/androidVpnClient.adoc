@@ -221,6 +221,14 @@ or directly from the app's page in the Play store.
 
 == Changelog
 
+=== 2.7.0 (2026-12-08)
+
+* Supports the verification of certificates with ML-DSA or composite keys
+* Fixes revocation checks with CRLs containing an issuingDistributionPoint
+  extension (e.g. Let's Encrypt)
+* Fixes vulnerabilities CVE-2026-132811, CVE-2026-132812 and CVE-2026-132820
+* Removes 3DES and SHA-1 from the default IKE and ESP proposals
+
 === 2.6.3 (2026-10-22)
 
 * Improves the behavior when roaming between different networks
